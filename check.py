@@ -3,6 +3,8 @@
     python3 check.py                                   the files here
     python3 check.py https://creator-desk.github.io    the live site, byte for byte
 """
+import base64
+import hashlib
 import re
 import sys
 import urllib.request
@@ -42,6 +44,12 @@ def problems():
             text, name = page.read_text(), page.relative_to(ROOT)
             if not re.search(r'<meta name="robots" content="noindex">', text):
                 yield f"{name}: no noindex"
+            # A page's own policy must allow its inline script and style, or the browser drops them.
+            if "Content-Security-Policy" in text:
+                for tag, inline in re.findall(r"<(script|style)>(.*?)</\1>", text, re.S):
+                    digest = base64.b64encode(hashlib.sha256(inline.encode()).digest()).decode()
+                    if f"'sha256-{digest}'" not in text:
+                        yield f"{name}: its policy blocks its own {tag}"
             for link in re.findall(r'(?:href|src)="([^"#?]+)', text):
                 if re.match(r"[a-z]+:", link):
                     continue
