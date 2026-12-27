@@ -3,7 +3,7 @@
 // address go to the network as if this file were not here, and nothing they
 // send is kept. The build fills in the files and their version.
 
-const VERSION = "20af34f878fe10cd";
+const VERSION = "19b9e188182b2e28";
 const SHELL = ["./","app.js","apple-touch-icon.png","core/affiliate.js","core/api.js","core/art.js","core/charts.js","core/conversations.js","core/core.css","core/divoom.js","core/dom.js","core/format.js","core/health.js","core/model.js","core/money.js","core/people.js","core/player.js","core/playlists.js","core/router.js","core/skin.js","core/thread.js","core/ui.js","core/website.js","google.js","icon-192.png","icon-512.png","icon-maskable-512.png","icon.svg","index.html","manifest.webmanifest","phone.css","phone.js","privacy.html","skins/console/skin.css","skins/console/skin.js","skins/gallery/skin.css","skins/gallery/skin.js","skins/panel/led.js","skins/panel/skin.css","skins/panel/skin.js"];
 const PREFIX = "creator-portal-shell-";
 const CACHE = PREFIX + VERSION;

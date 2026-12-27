@@ -79,6 +79,7 @@ export function incomeNote(i) {
   if (i.unread) out.push(`${plural(i.unread, "record")} came in a form this portal cannot read yet: look on Buy Me a Coffee`);
   if (i.key === "amazon" && i.since) out.push(`in total since ${day(`${i.since}T12:00:00`)}`);
   if (i.key === "amazon" && i.days_missing > 0 && isNum(i.month_count)) out.push(`${plural(i.days_missing, "day")} of this month not read`);
+  if (i.pay_later) out.push("payment information not filled in yet: Amazon needs it once something is earned");
   if (STATES[i.state]) out.push(`${i.read_at ? "not up to date" : "not read"}: ${STATES[i.state]}`);
   return out.map((x) => `${x[0].toUpperCase()}${x.slice(1)}.`).join(" ");
 }
