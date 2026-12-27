@@ -33,6 +33,15 @@ const onTheMac = async () => {
   throw new ApiError("This is on your Mac: open the portal there.", "missing");
 };
 
+/**
+ * The money totals, held to what the privacy policy says of the phone: an
+ * order is only ever a number here, whatever the copy's writer put in it.
+ */
+function totalsOnly(m) {
+  if (!m) return m;
+  return { ...m, needs: (m.needs || []).filter((n) => n.kind !== "order").map(({ who, words, ...n }) => n) };
+}
+
 /** The plan between two dates: an entry is in when its date or a slot's day is, as the portal's own answer has it. */
 function between(cal, from, to) {
   if (!cal) return cal;
@@ -52,6 +61,9 @@ export const api = {
   health: () => Promise.resolve(doc.health || null),
   /** The Associates totals; null in a copy made before the Affiliate source or with it off. */
   affiliate: (days = 30) => Promise.resolve(doc.affiliate?.[days] || null),
+  /** The money totals; missing from a copy made before the Money view. */
+  money: () => given("Money", totalsOnly(doc.money)),
+  handleOrder: onTheMac,
   calendar: (from, to) => given("The calendar", between(doc.calendar, from, to)),
   history: (platform, post) =>
     given("This post's history", doc.history?.[`${platform}:${post}`]).then((h) => ({ platform, post, days: doc.history_days, ...h })),

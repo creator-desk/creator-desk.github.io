@@ -67,7 +67,7 @@ function takeAnswer() {
   const asked = read(sessionStorage, ASKED);
   keep(sessionStorage, ASKED, null);
   const back = asked && asked.state === a.state ? asked.hash : "";
-  history.replaceState(null, "", back || "#/content");
+  history.replaceState(null, "", back || "#/money");
   if (!asked || asked.state !== a.state) return { words: "That sign-in was not started here. Sign in again." };
   if (a.error) return { words: asked.quiet ? "" : a.error === "access_denied" ? "You did not allow it, so there is nothing to show." : `Google did not sign you in (${a.error}).` };
   if (!a.token || !a.allowed) return { words: "Google did not give this page the copy's permission. Sign in again and allow it." };

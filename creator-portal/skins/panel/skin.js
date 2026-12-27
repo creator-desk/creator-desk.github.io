@@ -15,6 +15,7 @@ import { artImg } from "../../core/art.js";
 import { skinSwitch, showCurrent, themeSwitch, refreshButton, stateBadge, readAt, readOldest, platformTag, linkForm, linkAllButton, replyComposer, historyCharts, waitingCounts, READ_ONLY, WRITES } from "../../core/ui.js";
 import { led, logo } from "./led.js";
 import { playlistsView } from "../../core/playlists.js";
+import { moneyView } from "../../core/money.js";
 import { peopleView } from "../../core/people.js";
 import { divoomView } from "../../core/divoom.js";
 import { threadSection, threadLink } from "../../core/thread.js";
@@ -1030,6 +1031,13 @@ function viewPlaylists(main) {
   return playlistsView(body, M);
 }
 
+function viewMoney(main) {
+  add(main, viewHead("Money", "What came in, what waits for you, and what leads to it.", []));
+  const body = h("div", { class: "pn-money" });
+  add(main, body);
+  moneyView(body);
+}
+
 function viewDivoom(main, route) {
   add(main, viewHead("Divoom", route.conversations ? null : "Account activity and saved conversations from your gallery.", []));
   const body = h("div", { class: "pn-dv" });
@@ -1044,7 +1052,7 @@ function viewPeople(main) {
   return peopleView(body, M);
 }
 
-const VIEW_FNS = { content: viewContent, design: viewDesign, post: viewPost, calendar: viewCalendar, reception: viewReception, playlists: viewPlaylists, people: viewPeople, divoom: viewDivoom, inbox: viewInbox };
+const VIEW_FNS = { money: viewMoney, content: viewContent, design: viewDesign, post: viewPost, calendar: viewCalendar, reception: viewReception, playlists: viewPlaylists, people: viewPeople, divoom: viewDivoom, inbox: viewInbox };
 let mainEl = null;
 let channelsEl = null;
 let tabsEls = [];
@@ -1080,7 +1088,7 @@ export function mount(root, ctx) {
   const top = h(
     "header",
     { class: "pn-top" },
-    h("a", { class: "pn-brand", href: href({ view: "content" }) }, h("span", { class: "pn-logo" }, logo()), h("span", { class: "pn-brand-name" }, "Creator portal")),
+    h("a", { class: "pn-brand", href: href({ view: "money" }) }, h("span", { class: "pn-logo" }, logo()), h("span", { class: "pn-brand-name" }, "Creator portal")),
     h("nav", { class: "pn-tabs", "aria-label": "Views" }, tabsEls),
     h("div", { class: "pn-actions" }, healthPill(), modeEl, skinSwitch({ label: false }), themeSwitch(), refreshButton(ctx.reload)),
   );

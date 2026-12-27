@@ -17,6 +17,7 @@ import { artImg } from "../../core/art.js";
 import { skinSwitch, showCurrent, themeSwitch, refreshButton, stateBadge, num, readAt, readOldest, platformTag, linkForm, linkAllButton, replyComposer, historyCharts, toast, dialog, waitingCounts, READ_ONLY } from "../../core/ui.js";
 import { playlistsView } from "../../core/playlists.js";
 import { peopleView } from "../../core/people.js";
+import { moneyView } from "../../core/money.js";
 import { divoomView } from "../../core/divoom.js";
 import { threadSection, threadLink } from "../../core/thread.js";
 
@@ -26,6 +27,7 @@ const startLabel = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined
 const nextStart = (platforms) => platforms.map((p) => M.upcoming(p)).filter(Boolean).sort()[0] || null;
 
 const VIEWS = [
+  ["money", "Money", ICONS.money],
   ["content", "Content", ICONS.grid],
   ["calendar", "Calendar", ICONS.calendar],
   ["reception", "Reception", ICONS.chart],
@@ -135,6 +137,7 @@ function drawNav() {
 }
 
 const TITLES = {
+  money: () => ["Money", "What came in, what waits for you, and what leads to it"],
   content: () => ["Content", `${plural(M.posts.length, "post")} · ${plural(M.live.length, "design")} with posts`],
   calendar: () => ["Calendar", "The plan against what went out"],
   reception: () => ["Reception", "How posts are received over time"],
@@ -1584,6 +1587,12 @@ function playlistsPage(root) {
   return playlistsView(box, M);
 }
 
+function moneyPage(root) {
+  const box = h("div", { class: "pl-wrap" });
+  root.append(box);
+  moneyView(box);
+}
+
 function divoomPage(root) {
   const box = h("div", { class: "pl-wrap" });
   root.append(box);
@@ -1596,7 +1605,7 @@ function peoplePage(root) {
   return peopleView(box, M);
 }
 
-const VIEW_FNS = { content: contentView, calendar: calendarView, reception: receptionView, playlists: playlistsPage, people: peoplePage, divoom: divoomPage, inbox: inboxView };
+const VIEW_FNS = { money: moneyPage, content: contentView, calendar: calendarView, reception: receptionView, playlists: playlistsPage, people: peoplePage, divoom: divoomPage, inbox: inboxView };
 
 /** A view may return what to call when it goes away. */
 let leaveView = null;
