@@ -126,7 +126,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--f
   backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 1px solid var(--line);
 }
-.g-bar-inner { max-width: 1400px; margin: 0 auto; padding: 0 36px; min-height: 60px; display: flex; align-items: center; gap: 24px; }
+.g-bar-inner { max-width: 1400px; margin: 0 auto; padding: 0 36px; min-height: 60px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding-top: 10px; }
 .g-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 650; letter-spacing: -.01em; font-size: 15px; white-space: nowrap; }
 .g-logo { display: grid; grid-template-columns: repeat(3, 6px); gap: 1.5px; }
 .g-logo i { width: 6px; height: 6px; border-radius: 1.5px; background: var(--text); }
@@ -136,7 +136,8 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--f
 .g-logo i:nth-child(7) { background: var(--facebook); }
 .g-logo i:nth-child(9) { background: var(--tiktok); }
 .g-logo i:nth-child(2), .g-logo i:nth-child(4), .g-logo i:nth-child(6), .g-logo i:nth-child(8) { opacity: .16; }
-.g-nav { display: flex; gap: 4px; }
+/* The views take a line of their own: eight of them do not fit beside the rest. */
+.g-nav { display: flex; gap: 4px; order: 3; width: 100%; padding-bottom: 8px; }
 .g-nav a {
   display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
   text-decoration: none; color: var(--text-2); font-weight: 500; transition: background .15s, color .15s; white-space: nowrap;
@@ -496,7 +497,7 @@ a.g-tile:hover .g-pill-flag, a.g-tile:focus-visible .g-pill-flag, .g-pill-flag.g
 }
 @media (max-width: 900px) {
   .g-bar-inner { flex-wrap: wrap; padding: 10px 18px 0; gap: 10px 16px; }
-  .g-nav { order: 3; width: 100%; overflow-x: auto; padding-bottom: 8px; }
+  .g-nav { overflow-x: auto; }
   .g-bar-end { gap: 8px; }
   .g-strip-inner, .g-main { padding-left: 18px; padding-right: 18px; }
   .g-main { padding-top: 26px; }

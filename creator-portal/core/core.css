@@ -396,3 +396,48 @@
   .cp-piece-head { gap: 10px; }
   .cp-piece > .cp-comments { padding: 0 8px 8px; }
 }
+
+/* ---- money ---- */
+.cp-money { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+/* Side by side where there is room: what came in and what leads to it beside what waits and the shop. */
+@media (min-width: 1100px) {
+  .cp-money { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); }
+  .cp-money > :nth-child(1 of .cp-money-card) { grid-column: 1; grid-row: 2 / span 2; }
+  .cp-money > :nth-child(2 of .cp-money-card) { grid-column: 2; grid-row: 2; }
+  .cp-money > :nth-child(3 of .cp-money-card) { grid-column: 2; grid-row: 3 / span 2; }
+  .cp-money > :nth-child(4 of .cp-money-card) { grid-column: 1; grid-row: 4; }
+  .cp-money > :nth-child(5 of .cp-money-card) { grid-column: 1 / -1; grid-row: 5; }
+  .cp-money-films { table-layout: fixed; }
+  .cp-money-films th:nth-child(2) { width: 10em; }
+  .cp-money-films th:nth-child(3) { width: 18em; }
+  .cp-money-films th:nth-child(4) { width: 7em; }
+}
+.cp-money > .cp-warn { grid-column: 1 / -1; margin: 0; }
+.cp-money-title { margin: 0; font-size: 1.1em; font-weight: 650; }
+.cp-money-card p { margin: 6px 0; }
+.cp-money-bigs { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-bottom: 10px; }
+.cp-money-card .cp-money-label { margin: 0; color: var(--text-2); font-size: .88em; }
+.cp-money-card .cp-money-n { margin: 0; font-size: 2.1em; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.cp-money-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cp-money-table caption { text-align: left; padding: 12px 0 2px; font-weight: 600; }
+.cp-money-table th, .cp-money-table td { padding: 9px 0 9px 12px; text-align: right; vertical-align: top; border-top: 1px solid var(--line); font-weight: 400; }
+.cp-money-table th:first-child { padding-left: 0; text-align: left; font-weight: 600; overflow-wrap: anywhere; }
+.cp-money-table thead th { border-top: 0; color: var(--text-2); font-size: .84em; }
+.cp-money-table .cp-money-note td { border-top: 0; padding: 0 0 9px; text-align: left; color: var(--text-2); font-size: .86em; }
+.cp-money-amount { display: block; font-weight: 600; }
+.cp-money-count, .cp-money-read { display: block; color: var(--text-2); font-size: .84em; font-weight: 400; }
+.cp-money-films th:nth-child(3), .cp-money-films td:nth-child(3) { text-align: left; }
+.cp-money-films th:nth-child(3), .cp-money-films td:nth-child(3) { padding-left: 24px; }
+.cp-money-films .cp-state { white-space: normal; }
+.cp-money-films td:nth-child(2) { white-space: nowrap; }
+.cp-money-needs { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.cp-money-needs p { overflow-wrap: anywhere; }
+.cp-money-needs .cp-state { white-space: normal; }
+.cp-money-shop { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.cp-money-shop li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: start; }
+.cp-money-shop img, .cp-money-nopic { width: 96px; height: 96px; border-radius: 8px; object-fit: cover; background: var(--surface-2); }
+.cp-money-shop p { margin: 0 0 6px; }
+.cp-money-price { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.cp-money-listing { font-weight: 600; overflow-wrap: anywhere; }
+.cp-money-words { margin: 6px 0; padding-left: 12px; border-left: 3px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cp-money details summary { cursor: pointer; padding: 12px 0; color: var(--text-2); }

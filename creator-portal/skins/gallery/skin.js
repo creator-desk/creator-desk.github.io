@@ -15,6 +15,7 @@ import { chartCard, hbars, columns, sparkline, dataTable, platformCard } from ".
 import { artImg } from "../../core/art.js";
 import { skinSwitch, themeSwitch, refreshButton, stateBadge, num, readAt, readOldest, platformTag, linkForm, linkAllButton, replyComposer, historyCharts, waitingCounts, READ_ONLY } from "../../core/ui.js";
 import { playlistsView } from "../../core/playlists.js";
+import { moneyView } from "../../core/money.js";
 import { peopleView } from "../../core/people.js";
 import { divoomView } from "../../core/divoom.js";
 import { threadSection, threadLink } from "../../core/thread.js";
@@ -31,6 +32,7 @@ const MORE = {
 const icon = (name, size = 16) => drawIcon(MORE[name] || ICONS[name], { size });
 
 const NAV = [
+  ["money", "Money", "money"],
   ["content", "Content", "grid"],
   ["calendar", "Calendar", "calendar"],
   ["reception", "Reception", "chart"],
@@ -109,7 +111,7 @@ function failed(where, e) {
 
 export function mount(root, ctx) {
   let m = null;
-  let route = { view: "content" };
+  let route = { view: "money" };
   let tab = null;
   let gen = 0; // bumped when the documents are read again
   let baseRoute = null; // the last address that was not a sheet
@@ -151,7 +153,7 @@ export function mount(root, ctx) {
         { class: "g-bar-inner" },
         h(
           "a",
-          { class: "g-brand", href: href({ view: "content" }), "aria-label": "Creator portal, Content" },
+          { class: "g-brand", href: href({ view: "money" }), "aria-label": "Creator portal, Money" },
           h("span", { class: "g-logo", "aria-hidden": "true" }, Array.from({ length: 9 }, () => h("i"))),
           h("span", { class: "g-brand-name" }, "Creator portal"),
         ),
@@ -171,6 +173,8 @@ export function mount(root, ctx) {
     mode.textContent = m.writes ? "Writes on" : "Read-only";
     mode.classList.toggle("g-mode-on", m.writes);
     mode.title = m.writes ? "Started with --writes: replies and links can be sent from here" : READ_ONLY;
+    // The platforms' counts stand above every view but Money, which opens on its own figures.
+    strip.hidden = tabOf(route) === "money";
     drawStrip();
   }
 
@@ -308,7 +312,7 @@ export function mount(root, ctx) {
       view = null;
       const v = h("div", { class: "g-view", "data-view": t });
       main.replaceChildren(v);
-      view = ({ content, calendar, reception, divoom, playlists, people, inbox })[t](v, isSheet ? baseRoute || { view: t } : r, token) || null;
+      view = ({ money, content, calendar, reception, divoom, playlists, people, inbox })[t](v, isSheet ? baseRoute || { view: t } : r, token) || null;
       window.scrollTo({ top: scroll });
     } else if (!isSheet) {
       view.update(r);
@@ -338,6 +342,13 @@ export function mount(root, ctx) {
   }
 
   // ---- Divoom ----------------------------------------------------------------------
+
+  function money(v) {
+    v.append(pageHead("Money", "What came in, what waits for you, and what leads to it."));
+    const body = h("div", { class: "g-money" });
+    v.append(body);
+    moneyView(body);
+  }
 
   function divoom(v, route) {
     v.append(pageHead("Divoom", route.conversations ? null : "Account activity and saved conversations from your gallery."));

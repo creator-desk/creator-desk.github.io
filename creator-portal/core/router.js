@@ -1,6 +1,7 @@
 // The page's addresses, the same in every skin, so switching skins keeps
 // your place and a link copied from one opens in another.
 //
+//   #/money                      what came in, what waits for you, and what leads to money
 //   #/content                    the designs and their posts
 //   #/design/<slug>              one design
 //   #/post/<platform>/<id>       one post and its comments; /<comment id> after it shows that one
@@ -16,7 +17,7 @@
 
 import { PHONE } from "./api.js";
 
-export const VIEWS = PHONE ? ["content", "calendar", "reception", "divoom", "people", "inbox"] : ["content", "calendar", "reception", "divoom", "playlists", "people", "inbox"];
+export const VIEWS = PHONE ? ["money", "content", "calendar", "reception", "divoom", "people", "inbox"] : ["money", "content", "calendar", "reception", "divoom", "playlists", "people", "inbox"];
 export const RANGES = [7, 30, 90];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -36,6 +37,8 @@ export function parse(hash = location.hash) {
   const [view, a, b, c] = parts;
   if (PHONE && view === "playlists") return { view: "content" };
   switch (view) {
+    case "content":
+      return { view: "content" };
     case "design":
       return a ? { view: "design", slug: a } : { view: "content" };
     case "post":
@@ -55,13 +58,15 @@ export function parse(hash = location.hash) {
     case "inbox":
       return { view: "inbox" };
     default:
-      return { view: "content" };
+      return { view: "money" };
   }
 }
 
 export function href(r) {
   const e = encodeURIComponent;
   switch (r.view) {
+    case "money":
+      return "#/money";
     case "design":
       return `#/design/${e(r.slug)}`;
     case "post":
@@ -86,7 +91,7 @@ export function href(r) {
 /** The tab a route belongs to: a design or post lives under Content. */
 export const tabOf = (r) => (r.view === "design" || r.view === "post" ? "content" : r.view);
 
-let view = { view: "content" };
+let view = { view: "money" };
 /** The view this address is, or the one the design or post it names was opened from. */
 export function under(r) {
   if (r.view !== "design" && r.view !== "post") view = r;

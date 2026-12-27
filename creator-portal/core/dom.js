@@ -61,6 +61,7 @@ export function icon(paths, { size = 16, label } = {}) {
 
 export const ICONS = {
   grid: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"],
+  money: ["M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z", "M15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9", "M12 6v2", "M12 16v2"],
   calendar: ["M4 6h16v14H4z", "M4 10h16", "M8 3v4", "M16 3v4"],
   chart: ["M4 20V4", "M4 20h16", "M8 16l4-5 3 3 5-7"],
   inbox: ["M4 13l2-8h12l2 8", "M4 13v6h16v-6", "M4 13h5l1 2h4l1-2h5"],

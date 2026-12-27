@@ -3,8 +3,8 @@
 // address go to the network as if this file were not here, and nothing they
 // send is kept. The build fills in the files and their version.
 
-const VERSION = "b6a064b02a014a4d";
-const SHELL = ["./","app.js","apple-touch-icon.png","core/affiliate.js","core/api.js","core/art.js","core/charts.js","core/conversations.js","core/core.css","core/divoom.js","core/dom.js","core/format.js","core/health.js","core/model.js","core/people.js","core/player.js","core/playlists.js","core/router.js","core/skin.js","core/thread.js","core/ui.js","core/website.js","google.js","icon-192.png","icon-512.png","icon-maskable-512.png","icon.svg","index.html","manifest.webmanifest","phone.css","phone.js","privacy.html","skins/console/skin.css","skins/console/skin.js","skins/gallery/skin.css","skins/gallery/skin.js","skins/panel/led.js","skins/panel/skin.css","skins/panel/skin.js"];
+const VERSION = "d81000ccd2794618";
+const SHELL = ["./","app.js","apple-touch-icon.png","core/affiliate.js","core/api.js","core/art.js","core/charts.js","core/conversations.js","core/core.css","core/divoom.js","core/dom.js","core/format.js","core/health.js","core/model.js","core/money.js","core/people.js","core/player.js","core/playlists.js","core/router.js","core/skin.js","core/thread.js","core/ui.js","core/website.js","google.js","icon-192.png","icon-512.png","icon-maskable-512.png","icon.svg","index.html","manifest.webmanifest","phone.css","phone.js","privacy.html","skins/console/skin.css","skins/console/skin.js","skins/gallery/skin.css","skins/gallery/skin.js","skins/panel/led.js","skins/panel/skin.css","skins/panel/skin.js"];
 const PREFIX = "creator-portal-shell-";
 const CACHE = PREFIX + VERSION;
 const HERE = new URL("./", self.location.href);
