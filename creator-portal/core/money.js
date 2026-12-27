@@ -52,10 +52,19 @@ const day = (iso) => when(iso, { month: "short", day: "numeric", year: "numeric"
 /** A shop record's day, as Buy Me a Coffee wrote it: it names no time zone. */
 const shopDay = (at) => (at ? day(`${at.slice(0, 10)}T12:00:00`) : "no date given");
 
+/** An address another service gave, when it is one to link to; else null. */
+export function webLink(v) {
+  try {
+    return new URL(v).protocol === "https:" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 const state = (tone, words) => h("span", { class: `cp-state cp-tone-${tone}` }, h("span", { class: "cp-state-dot", "aria-hidden": "true" }), words);
 
 function section(title, note, ...body) {
-  return h("section", { class: "cp-card cp-money-card" }, h("div", { class: "cp-card-head" }, h("h2", { class: "cp-money-title" }, title), note), h("div", { class: "cp-card-body" }, ...body));
+  return h("section", { class: "cp-card cp-money-card" }, h("div", { class: "cp-card-head" }, h("h2", { class: "cp-money-title", tabindex: "-1" }, title), note), h("div", { class: "cp-card-body" }, ...body));
 }
 
 /** What a sum leaves out, in words; nothing when it leaves nothing out. */
@@ -115,6 +124,11 @@ export function needWords(n) {
   return [`${PLACE[n.source]} needs you`, `Its figures stand still: ${STATES[n.state] || STATES.signin}.`, n.remedy];
 }
 
+const ATTENTION = "Needs attention";
+function focusAttention() {
+  for (const t of document.querySelectorAll(".cp-money-title")) if (t.textContent === ATTENTION) t.focus();
+}
+
 function order(n, again) {
   const [title, detail] = needWords(n);
   let act = null;
@@ -124,7 +138,10 @@ function order(n, again) {
       act.disabled = true;
       try {
         await api.handleOrder(n.id, true);
-        again();
+        toast("Marked as handled", "good");
+        await again();
+        // The button went with its order: the keyboard goes on from its section.
+        focusAttention();
       } catch (e) {
         act.disabled = false;
         toast(`Not saved: ${e.message}`, "critical");
@@ -144,7 +161,7 @@ function attention(m, again) {
     return h("li", {}, state(n.kind === "unread" ? "warning" : "serious", h("strong", {}, title)), says ? h("p", {}, "Amazon says:") : detail ? h("p", {}, detail) : null, says ? h("blockquote", { class: "cp-money-words" }, n.words) : null, remedy && !PHONE ? h("p", { class: "cp-small" }, "Run ", h("code", {}, remedy), " on this Mac.") : null);
   });
   if (PHONE && m.orders) items.unshift(h("li", {}, state("warning", h("strong", {}, `${plural(m.orders, "order")} not handled yet`)), h("p", {}, "Open the portal on your Mac to see it.")));
-  return section("Needs attention", null, items.length ? h("ul", { class: "cp-money-needs" }, items) : h("p", {}, state("good", "Nothing waits for you.")), m.needs.filter(calm).map((n) => h("p", { class: "cp-muted" }, needWords(n)[0])));
+  return section(ATTENTION, null, items.length ? h("ul", { class: "cp-money-needs" }, items) : h("p", {}, state("good", "Nothing waits for you.")), m.needs.filter(calm).map((n) => h("p", { class: "cp-muted" }, needWords(n)[0])));
 }
 
 const LISTING = { live: ["On sale", "good"], off: ["Taken off sale", "neutral"], draft: ["Draft", "neutral"] };
@@ -182,7 +199,7 @@ function listing(l) {
     h(
       "div",
       {},
-      h("p", { class: "cp-money-listing" }, l.link ? h("a", { href: l.link, target: "_blank", rel: "noopener noreferrer" }, title) : title),
+      h("p", { class: "cp-money-listing" }, webLink(l.link) ? h("a", { href: l.link, target: "_blank", rel: "noopener noreferrer" }, title) : title),
       h("p", { class: "cp-money-price" }, state(tone, words), h("strong", {}, price)),
       h("p", {}, [isNum(l.sold) ? `${count(l.sold)} sold` : "Sales not read", l.limited ? slotWords(l.slots_left, l.slots_total) : null].filter(Boolean).join(" · ")),
     ),
@@ -220,7 +237,7 @@ function filmRow(f) {
   return h(
     "tr",
     {},
-    h("th", { scope: "row" }, f.url ? h("a", { href: f.url, target: "_blank", rel: "noopener noreferrer" }, f.title) : f.title),
+    h("th", { scope: "row" }, webLink(f.url) ? h("a", { href: f.url, target: "_blank", rel: "noopener noreferrer" }, f.title) : f.title),
     h("td", {}, f.at ? day(f.at) : DASH),
     h("td", {}, state(tone, words)),
     h("td", {}, count(f.views)),
@@ -268,16 +285,30 @@ export function drawMoney(root, m, again = () => {}) {
   append(root, [cameIn(m), attention(m, again), shop(m), leadsTo(m), films(m)]);
 }
 
+/** Why there is no Money to show, in words. */
+export function notRead(e) {
+  if (PHONE && e.state === "missing") return "This copy was made before the Money view. Update Creator portal on your Mac; its next upload brings it.";
+  return `Money was not read: ${e.message}`;
+}
+
 /** The view, read now and drawn when it answers. */
 export function moneyView(root) {
   const box = h("div", { class: "cp-money" }, h("p", { class: "cp-muted" }, "Reading what came in…"));
-  root.append(box);
+  // Said to a screen reader; the whole view in a live region would be read out.
+  const said = h("p", { class: "cp-sr", role: "status" });
+  root.append(said, box);
   const load = () =>
     api
       .money()
-      .then((m) => box.isConnected && drawMoney(box, m, load))
+      .then((m) => {
+        if (!box.isConnected) return;
+        drawMoney(box, m, load);
+        said.textContent = "Money is read.";
+      })
       .catch((e) => {
-        if (box.isConnected) box.replaceChildren(h("p", { class: "cp-warn" }, `Money was not read: ${e.message}`));
+        if (!box.isConnected) return;
+        box.replaceChildren(h("p", { class: "cp-warn" }, notRead(e)));
+        said.textContent = notRead(e);
       });
   return load();
 }
