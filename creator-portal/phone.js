@@ -2,11 +2,11 @@
 // page. The sign-in lasts an hour and stays in this tab; signing out only
 // forgets it here, since ending it at Google would also end the Mac's.
 
-import { use } from "./core/api.js";
+import { allArrived, arrived, use } from "./core/api.js";
 import { h } from "./core/dom.js";
 import { ago, isStale, when } from "./core/format.js";
-import { applyTheme } from "./core/skin.js";
-import { SignInEnded, NoCopy, answerIn, readCopy, signInUrl } from "./google.js";
+import { applyTheme, skinId } from "./core/skin.js";
+import { SignInEnded, NoCopy, answerIn, readCopy, readPictures, signInUrl } from "./google.js";
 
 const TOKEN = "phone.token";
 const ASKED = "phone.asked"; // the sign-in under way: its state and the address to come back to
@@ -18,6 +18,9 @@ const clientId = document.querySelector('meta[name="google-client"]').content;
 const gate = document.getElementById("gate");
 const said = document.getElementById("said");
 const button = document.getElementById("signin");
+const amount = document.getElementById("amount");
+const got = document.getElementById("got");
+const sofar = document.getElementById("sofar");
 
 const read = (store, k) => {
   try {
@@ -52,6 +55,7 @@ function goSignIn({ quiet = false, hint = read(localStorage, HINT) } = {}) {
 
 /** Say something on the sign-in page, and what its button does about it. */
 function ask(words, label, act) {
+  amount.hidden = true;
   said.textContent = clientId ? words : "This page is not set up: it was built without its Google client ID.";
   button.hidden = !clientId;
   button.disabled = false;
@@ -75,6 +79,58 @@ function takeAnswer() {
   return { token: a.token };
 }
 
+/** "120 of 445 KB", or "1.2 of 4.3 MB"; without the whole when Drive did not say it. */
+function soFar(n, size) {
+  const mb = (size || n) >= 1e6;
+  const of = (v) => (mb ? (v / 1e6).toFixed(1) : String(Math.round(v / 1e3)));
+  return `${of(n)}${size ? ` of ${of(size)}` : ""} ${mb ? "MB" : "KB"}`;
+}
+
+function showAmount(n, size) {
+  amount.hidden = false;
+  if (size) {
+    got.max = size;
+    got.value = Math.min(n, size);
+  } else got.removeAttribute("value");
+  sofar.textContent = soFar(n, size);
+}
+
+/** What the line's first button does: read the newest copy, or go on with what stopped. */
+function again(label, act) {
+  const b = document.getElementById("ph-again");
+  b.textContent = label;
+  b.onclick = act;
+}
+/** Tell a screen reader, once a change; the amounts are only shown. */
+const announce = (words) => (document.getElementById("ph-said").textContent = words);
+const newest = () => again("Get the newest", () => location.reload());
+
+/**
+ * The pictures, read after the numbers are shown. The line above the portal
+ * says how much has come, and offers to go on when it stops.
+ */
+async function pictures(token, file) {
+  const line = document.querySelector(".ph-pics");
+  newest();
+  document.body.classList.remove("ph-stopped");
+  announce("Loading the pictures");
+  line.textContent = "Loading the pictures";
+  try {
+    await readPictures(token, file, { onPicture: arrived, onAmount: (n, size) => (line.textContent = `Pictures: ${soFar(n, size)}`) });
+    const missing = allArrived();
+    line.textContent = missing ? `${missing} ${missing === 1 ? "picture" : "pictures"} not uploaded yet` : "";
+    announce(line.textContent || "The pictures are loaded");
+  } catch (e) {
+    const ended = e instanceof SignInEnded;
+    if (ended) keep(sessionStorage, TOKEN, null);
+    document.body.classList.add("ph-stopped"); // the squares still empty say so
+    announce(`The pictures stopped. ${e.message}`);
+    line.textContent = ended ? "Your sign-in ended" : "Pictures stopped";
+    if (ended) again("Sign in", () => location.reload());
+    else again("Load pictures", () => pictures(token, file));
+  }
+}
+
 /** The line above the portal: when the copy was made, and what can be done about it. */
 function bar(doc) {
   const told = h("span", { class: "ph-when" });
@@ -86,7 +142,6 @@ function bar(doc) {
   };
   draw();
   setInterval(draw, 60e3);
-  const again = h("button", { type: "button", onclick: () => location.reload() }, "Get the newest");
   const out = h(
     "button",
     {
@@ -99,7 +154,8 @@ function bar(doc) {
     },
     "Sign out",
   );
-  document.body.prepend(h("div", { id: "phone-bar" }, told, again, out));
+  document.body.prepend(h("div", { id: "phone-bar" }, h("div", { class: "ph-told" }, told, h("span", { class: "ph-pics" })), h("button", { id: "ph-again", type: "button" }), out, h("span", { id: "ph-said", role: "status" })));
+  newest();
 }
 
 /** Keep the page's own files for when there is no connection (sw.js). */
@@ -117,41 +173,73 @@ function tint() {
   for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = colour;
 }
 
+/** Fetch the portal's own page while the copy comes, so that neither waits for the other. */
+function ahead() {
+  for (const href of ["./app.js", `./skins/${skinId()}/skin.js`]) document.head.append(h("link", { rel: "modulepreload", href }));
+}
+
+/** Read the copy and show it. "Try again" comes back here. */
+async function openCopy(token) {
+  gate.classList.add("ph-reading");
+  button.hidden = true;
+  said.textContent = "Reading your copy…";
+  let copy;
+  try {
+    copy = await readCopy(token, { onAmount: showAmount });
+  } catch (e) {
+    if (e instanceof SignInEnded || e instanceof NoCopy) {
+      keep(sessionStorage, TOKEN, null);
+      gate.classList.remove("ph-reading");
+    }
+    if (e instanceof SignInEnded) askToSignIn(e.message);
+    else if (e instanceof NoCopy) ask(e.message, "Use another Google account", () => goSignIn({ hint: null }));
+    else ask(e.message, "Try again", () => openCopy(token));
+    return;
+  }
+  keep(sessionStorage, QUIET, null);
+  keep(localStorage, HINT, copy.owner);
+  // A copy made before the pictures had their own file has none to wait for.
+  const file = copy.doc.designs ? copy.pictures : null;
+  use(copy.doc, { more: !!file });
+  said.textContent = "Opening the portal…";
+  // The sign-in page stays until the portal has drawn something.
+  const shown = new MutationObserver(() => {
+    shown.disconnect();
+    gate.remove();
+    bar(copy.doc);
+    tint();
+    new MutationObserver(tint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-skin", "data-theme"] });
+    if (file) pictures(token, file);
+    else if (copy.doc.designs) announce((document.querySelector(".ph-pics").textContent = "Pictures not uploaded yet"));
+  });
+  shown.observe(document.getElementById("app"), { childList: true });
+  try {
+    await import("./app.js");
+  } catch {
+    shown.disconnect();
+    ask("The page's own files did not all come.", "Try again", () => location.reload());
+  }
+}
+
 async function start() {
   if (window.top !== window.self) {
     said.textContent = "Open this page on its own, not inside another.";
     return;
   }
-  keepFiles();
   applyTheme();
   const back = takeAnswer();
   const kept = read(sessionStorage, TOKEN);
   const token = back ? back.token : kept && kept.until > Date.now() ? kept.token : null;
   if (!token) {
+    keepFiles();
     const lately = Date.now() - (read(sessionStorage, QUIET) || 0) < QUIET_AGAIN_MS;
     if (!back && clientId && read(localStorage, HINT) && !lately) goSignIn({ quiet: true });
     else askToSignIn(back?.words);
     return;
   }
-  said.textContent = "Reading your copy…";
-  let copy;
-  try {
-    copy = await readCopy(token);
-  } catch (e) {
-    if (e instanceof SignInEnded || e instanceof NoCopy) keep(sessionStorage, TOKEN, null);
-    if (e instanceof SignInEnded) askToSignIn(e.message);
-    else if (e instanceof NoCopy) ask(e.message, "Use another Google account", () => goSignIn({ hint: null }));
-    else ask(e.message, "Try again", () => location.reload());
-    return;
-  }
-  keep(sessionStorage, QUIET, null);
-  keep(localStorage, HINT, copy.owner);
-  use(copy.doc);
-  gate.remove();
-  bar(copy.doc);
-  tint();
-  new MutationObserver(tint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-skin", "data-theme"] });
-  await import("./app.js");
+  ahead();
+  await openCopy(token);
+  keepFiles(); // only now, so that they do not slow the copy
 }
 
 start();

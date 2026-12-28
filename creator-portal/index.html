@@ -27,10 +27,11 @@
 <main id="gate">
 <img class="ph-icon" src="icon.svg" alt="" width="64" height="64">
 <h1>Creator portal</h1>
-<p>One creator's dashboard of how their posts are doing on Divoom, Instagram, Facebook, Threads, TikTok and YouTube. The portal runs on their Mac. This page shows a read-only copy of it on their phone: the designs, the plan, and each count with the time it was read.</p>
-<p>The copy is one file in the creator's own Google Drive. Signing in lets this page read that file and no other, and it sends what it reads nowhere.</p>
+<p class="ph-about">One creator's dashboard of how their posts are doing on Divoom, Instagram, Facebook, Threads, TikTok and YouTube. The portal runs on their Mac. This page shows a read-only copy of it on their phone: the designs, the plan, and each count with the time it was read.</p>
+<p class="ph-about">The copy is two files in the creator's own Google Drive, its numbers and its pictures. Signing in lets this page read what Creator portal put there and no other file, and it sends what it reads nowhere.</p>
 <button id="signin" type="button" disabled>Sign in with Google</button>
 <p id="said" role="status"></p>
+<p id="amount" hidden><progress id="got" aria-label="How much of the copy has come"></progress> <span id="sofar" aria-hidden="true"></span></p>
 <noscript><p>Showing the copy needs JavaScript.</p></noscript>
 <p class="ph-links"><a href="privacy.html">Privacy policy</a></p>
 </main>

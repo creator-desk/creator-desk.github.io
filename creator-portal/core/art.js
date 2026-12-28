@@ -4,7 +4,7 @@
 // never a broken image.
 
 import { h, reducedMotion } from "./dom.js";
-import { artUrl } from "./api.js";
+import { artUrl, whenArt } from "./api.js";
 
 /** Draw the image's current (first) frame onto a canvas, for reduced motion. */
 function still(img) {
@@ -35,25 +35,34 @@ export function artImg(m, slug, { variant = "art", alt = "", cls = "", hoverFace
     return box;
   }
   const img = h("img", {
-    src: artUrl(slug, v),
     alt,
     loading: eager ? "eager" : "lazy",
     decoding: "async",
     draggable: "false",
   });
-  img.addEventListener("error", () => {
+  const none = () => {
+    box.classList.remove("cp-art-wait");
     box.classList.add("cp-art-none");
     box.replaceChildren(h("span", { class: "cp-art-label" }, label));
-  });
+  };
+  img.addEventListener("error", none);
   if (reducedMotion()) {
     img.addEventListener("load", () => img.isConnected && img.replaceWith(still(img)), { once: true });
   }
   box.append(img);
+  box.classList.add("cp-art-wait");
+  whenArt(slug, v, (url) => {
+    if (!url) return none();
+    box.classList.remove("cp-art-wait");
+    img.src = url;
+  });
   if (hoverFace && v === "art" && have.includes("face") && !reducedMotion()) {
-    const face = artUrl(slug, "face");
-    const art = img.src;
-    box.addEventListener("pointerenter", () => (img.src = face));
-    box.addEventListener("pointerleave", () => (img.src = art));
+    const show = (variant) => {
+      const url = artUrl(slug, variant);
+      if (url) img.src = url;
+    };
+    box.addEventListener("pointerenter", () => show("face"));
+    box.addEventListener("pointerleave", () => show("art"));
     box.classList.add("cp-art-has-face");
   }
   return box;
