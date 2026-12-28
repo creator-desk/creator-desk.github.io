@@ -1,6 +1,6 @@
-// The phone's copy of web/core/api.js: the same names, answered from the one
-// document the Mac uploaded (creator-portal-phone/v1). It asks nothing of any
-// server and changes nothing. `make site` puts this file over the portal's.
+// The phone's copy of web/core/api.js: the same names, answered from the
+// document the Mac uploaded (creator-portal-phone/v1) and the pictures that
+// come after it. It asks nothing of any server and changes nothing. `make site` puts this file over the portal's.
 
 export const SECRET = "";
 export const WRITES = false;
@@ -15,12 +15,57 @@ export class ApiError extends Error {
 }
 
 let doc = null;
-/** The document every view reads. */
-export function use(d) {
+/** The pictures that have arrived, by name (`art/<slug>`, `face/<slug>`, `shop/<sum>`). */
+let pictures = new Map();
+/** What waits for one that has not. */
+let waiting = new Map();
+/** Whether more may still come. */
+let coming = false;
+
+/** The document every view reads. more: its pictures are in a file of their own, still to come. */
+export function use(d, { more = false } = {}) {
   doc = d;
+  pictures = new Map();
+  waiting = new Map();
+  coming = more;
 }
 
-export const artUrl = (slug, variant = "art") => doc?.art?.[slug]?.[variant] || "";
+/** A picture arrived: hand it to everything that waits for it. */
+export function arrived(key, src) {
+  if (!/^data:image\/(gif|png|jpeg|webp);base64,/.test(src)) return;
+  pictures.set(key, src);
+  const sets = waiting.get(key) || [];
+  waiting.delete(key);
+  for (const set of sets) set(src);
+}
+
+/** No more pictures come: what still waits has none. */
+export function allArrived() {
+  coming = false;
+  const sets = [...waiting.values()].flat();
+  waiting.clear();
+  for (const set of sets) set("");
+}
+
+function whenPicture(key, set) {
+  const src = pictures.get(key);
+  if (src || !coming) set(src || "");
+  else if (waiting.has(key)) waiting.get(key).push(set);
+  else waiting.set(key, [set]);
+}
+
+// A copy made before the pictures had their own file holds them itself
+// (`art`, and a listing's `image`).
+export const artUrl = (slug, variant = "art") => doc?.art?.[slug]?.[variant] || pictures.get(`${variant}/${slug}`) || "";
+export const whenArt = (slug, variant, set) => {
+  const held = artUrl(slug, variant);
+  if (held) set(held);
+  else whenPicture(`${variant}/${slug}`, set);
+};
+export const whenShot = (listing, set) => {
+  if (listing.image || !listing.pictured) set(listing.image || "");
+  else whenPicture(listing.pictured, set);
+};
 export const tuneUrl = () => "";
 /** Whether this copy carries other people's names and comments. */
 export const hasPeople = () => !!doc?.people;
@@ -52,7 +97,7 @@ function between(cal, from, to) {
 export const api = {
   status: () => given("The platforms' state", doc.status),
   content: () => given("Content", doc.content),
-  art: () => given("The art", { designs: Object.fromEntries(Object.entries(doc.art || {}).map(([slug, v]) => [slug, Object.keys(v)])) }),
+  art: () => given("The art", { designs: doc.designs || Object.fromEntries(Object.entries(doc.art || {}).map(([slug, v]) => [slug, Object.keys(v)])) }),
   sparks: (days = 7) => given("The hourly counts", doc.sparks?.[days <= 7 ? 7 : 30]),
   reception: (days = 30) => given("Reception", doc.reception?.[days]),
   /** The site's counts; null in a copy made before the Website source or with it off. */

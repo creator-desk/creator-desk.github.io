@@ -4,7 +4,7 @@
 // only: an order is counted there and shown on the Mac.
 
 import { h, append } from "./dom.js";
-import { api, PHONE, WRITES } from "./api.js";
+import { api, PHONE, WRITES, whenShot } from "./api.js";
 import { money } from "./affiliate.js";
 import { andList, count, isNum, plural, when, DASH } from "./format.js";
 import { readAt, toast } from "./ui.js";
@@ -189,6 +189,13 @@ export function shopNote(s) {
   return s.listings ? `Not up to date: ${why}.` : `Not read: ${why}.`;
 }
 
+/** A listing's picture: an empty square until there is one. */
+function shot(l) {
+  const box = h("span", { class: "cp-money-nopic", "aria-hidden": "true" });
+  whenShot(l, (url) => url && box.replaceChildren(h("img", { src: url, alt: "", width: 96, height: 96, loading: "lazy" })));
+  return box;
+}
+
 function listing(l) {
   const title = l.title || "Listing with no title";
   const [words, tone] = LISTING[l.state] || ["State not read", "neutral"];
@@ -196,7 +203,7 @@ function listing(l) {
   return h(
     "li",
     {},
-    l.image ? h("img", { src: l.image, alt: "", width: 96, height: 96, loading: "lazy" }) : h("span", { class: "cp-money-nopic", "aria-hidden": "true" }),
+    shot(l),
     h(
       "div",
       {},

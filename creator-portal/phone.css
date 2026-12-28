@@ -17,6 +17,11 @@
 #gate button[hidden] { display: none; }
 #gate button:disabled { opacity: 0.45; cursor: default; }
 #gate :focus-visible, #phone-bar :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+/* Signed in, the page is only the wait for the copy. */
+#gate.ph-reading .ph-about { display: none; }
+#amount { display: flex; align-items: center; gap: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+#amount[hidden] { display: none; }
+#amount progress { flex: 1; max-width: 16rem; height: 8px; accent-color: CanvasText; }
 #gate .ph-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 32px; font-size: 14px; }
 
 #gate .ph-icon { width: 64px; height: 64px; margin-bottom: 20px; }
@@ -27,7 +32,10 @@
   background: var(--surface, Canvas); color: var(--text-2, CanvasText); font: 13px/1.2 system-ui, -apple-system, sans-serif;
   border-bottom: 1px solid var(--line, var(--border, color-mix(in srgb, CanvasText 15%, transparent)));
 }
-.ph-when { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-told { flex: 1; min-width: 0; }
+.ph-when, .ph-pics { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-pics { font-size: 11px; font-variant-numeric: tabular-nums; }
+.ph-pics:empty { display: none; }
 .ph-old { color: var(--warning-text, CanvasText); }
 #phone-bar button { height: 40px; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
 /* Console fills the window exactly; leave the line its room. */

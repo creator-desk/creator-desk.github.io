@@ -84,6 +84,8 @@
 /* ---- art: pixels stay square ---- */
 .cp-art { display: block; position: relative; overflow: hidden; background: #0c0b0a; aspect-ratio: 1; }
 .cp-art img, .cp-art canvas { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+/* The phone's pictures come after its numbers: no alt text over the empty square meanwhile. */
+.cp-art-wait img { opacity: 0; }
 .cp-art-none { display: grid; place-items: center; background: var(--surface-2); color: var(--text-3); }
 .cp-art-label { font-size: .78em; padding: 8px; text-align: center; }
 

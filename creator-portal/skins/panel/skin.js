@@ -6,7 +6,7 @@ import { websiteSection } from "../../core/website.js";
 import { affiliateSection } from "../../core/affiliate.js";
 import { healthPill } from "../../core/health.js";
 import { h, append, reducedMotion } from "../../core/dom.js";
-import { api, forget, artUrl, PHONE } from "../../core/api.js";
+import { api, forget, whenArt, PHONE } from "../../core/api.js";
 import { PLATFORMS, METRICS, SLOT_STATES, pname, pcolor, fmt, compact, count, isNum, isStale, DASH, ago, when, hourLabel, cap, plural, now, paceOf, paceOfAll } from "../../core/format.js";
 import { sum, sums, oldest, newestTotal, latest, lineFor, followersFor, localDate, postKey, historyNote, partialHours, partialNote, paceNote, calendarSlots, entryRoute, receptionMetrics } from "../../core/model.js";
 import { href, go, under, VIEWS, RANGES } from "../../core/router.js";
@@ -240,7 +240,7 @@ function stage(root) {
 
   function draw() {
     const { d, p } = items[stageIndex];
-    if (!reducedMotion()) fill(glowBox, h("img", { src: artUrl(d.slug, M.artOf(d.slug).includes("art") ? "art" : M.artOf(d.slug)[0]), alt: "" }));
+    if (!reducedMotion()) whenArt(d.slug, M.artOf(d.slug).includes("art") ? "art" : M.artOf(d.slug)[0], (url) => url && items[stageIndex].d === d && fill(glowBox, h("img", { src: url, alt: "" })));
     fill(device, bezel({ slug: d.slug, size: "xl", grid: true, alt: `${d.title}, animated`, eager: true }));
     const t = sums(d.posts);
     const unreported = METRICS.filter((mt) => !isNum(t[mt]));
