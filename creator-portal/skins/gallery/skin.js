@@ -318,6 +318,12 @@ export function mount(root, ctx) {
       view.update(r);
     }
     for (const [id, a] of navLinks) a.setAttribute("aria-current", id === t ? "page" : "false");
+    // On a narrow phone the row scrolls sideways: bring the open view's tab to its middle.
+    const open = navLinks.get(t)?.getBoundingClientRect();
+    if (open) {
+      const row = nav.getBoundingClientRect();
+      nav.scrollLeft += open.left + open.width / 2 - (row.left + row.width / 2);
+    }
     if (r.view === "design") openDesign(r.slug);
     else if (r.view === "post") openPost(r.platform, r.id, r.comment);
     else closeSheet();
