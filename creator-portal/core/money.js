@@ -191,8 +191,11 @@ export function shopNote(s) {
 
 /** A listing's picture: an empty square until there is one. */
 function shot(l) {
-  const box = h("span", { class: "cp-money-nopic", "aria-hidden": "true" });
-  whenShot(l, (url) => url && box.replaceChildren(h("img", { src: url, alt: "", width: 96, height: 96, loading: "lazy" })));
+  const box = h("span", { class: "cp-money-nopic cp-art-wait", "aria-hidden": "true" });
+  whenShot(l, (url) => {
+    box.classList.remove("cp-art-wait");
+    if (url) box.replaceChildren(h("img", { src: url, alt: "", width: 96, height: 96, loading: "lazy" }));
+  });
   return box;
 }
 

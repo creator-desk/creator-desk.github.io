@@ -39,12 +39,19 @@ export function arrived(key, src) {
   for (const set of sets) set(src);
 }
 
-/** No more pictures come: what still waits has none. */
+/**
+ * No more pictures come: what still waits has none. Returns how many the
+ * document names that did not come, as when only their upload failed.
+ */
 export function allArrived() {
   coming = false;
+  const art = Object.entries(doc.designs || {}).flatMap(([slug, have]) => have.map((v) => `${v}/${slug}`));
+  const shots = (doc.money?.shop?.listings || []).map((l) => l.pictured).filter(Boolean);
+  const missing = new Set([...art, ...shots].filter((key) => !pictures.has(key))).size;
   const sets = [...waiting.values()].flat();
   waiting.clear();
   for (const set of sets) set("");
+  return missing;
 }
 
 function whenPicture(key, set) {

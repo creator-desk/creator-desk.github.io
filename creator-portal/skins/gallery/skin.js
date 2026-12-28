@@ -978,7 +978,7 @@ export function mount(root, ctx) {
       side.replaceChildren(
         h("p", { class: "g-eyebrow" }, d.toLocaleDateString(undefined, { weekday: "long" })),
         h("h2", { class: "g-day-title" }, d.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })),
-        checkedLine(loaded),
+        checkedLine(loaded) || "",
       );
       if (!items.length) {
         side.append(h("p", { class: "g-muted" }, "No post on this day, planned or out."));

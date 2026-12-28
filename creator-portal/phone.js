@@ -101,6 +101,8 @@ function again(label, act) {
   b.textContent = label;
   b.onclick = act;
 }
+/** Tell a screen reader, once a change; the amounts are only shown. */
+const announce = (words) => (document.getElementById("ph-said").textContent = words);
 const newest = () => again("Get the newest", () => location.reload());
 
 /**
@@ -110,16 +112,19 @@ const newest = () => again("Get the newest", () => location.reload());
 async function pictures(token, file) {
   const line = document.querySelector(".ph-pics");
   newest();
-  line.title = "";
+  document.body.classList.remove("ph-stopped");
+  announce("Loading the pictures");
   line.textContent = "Loading the pictures";
   try {
     await readPictures(token, file, { onPicture: arrived, onAmount: (n, size) => (line.textContent = `Pictures: ${soFar(n, size)}`) });
-    allArrived();
-    line.replaceChildren();
+    const missing = allArrived();
+    line.textContent = missing ? `${missing} ${missing === 1 ? "picture" : "pictures"} not uploaded yet` : "";
+    announce(line.textContent || "The pictures are loaded");
   } catch (e) {
     const ended = e instanceof SignInEnded;
     if (ended) keep(sessionStorage, TOKEN, null);
-    line.title = e.message;
+    document.body.classList.add("ph-stopped"); // the squares still empty say so
+    announce(`The pictures stopped. ${e.message}`);
     line.textContent = ended ? "Your sign-in ended" : "Pictures stopped";
     if (ended) again("Sign in", () => location.reload());
     else again("Load pictures", () => pictures(token, file));
@@ -149,7 +154,7 @@ function bar(doc) {
     },
     "Sign out",
   );
-  document.body.prepend(h("div", { id: "phone-bar" }, h("div", { class: "ph-told" }, told, h("span", { class: "ph-pics" })), h("button", { id: "ph-again", type: "button" }), out));
+  document.body.prepend(h("div", { id: "phone-bar" }, h("div", { class: "ph-told" }, told, h("span", { class: "ph-pics" })), h("button", { id: "ph-again", type: "button" }), out, h("span", { id: "ph-said", role: "status" })));
   newest();
 }
 
@@ -205,7 +210,7 @@ async function openCopy(token) {
     tint();
     new MutationObserver(tint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-skin", "data-theme"] });
     if (file) pictures(token, file);
-    else if (copy.doc.designs) document.querySelector(".ph-pics").textContent = "Pictures not uploaded yet";
+    else if (copy.doc.designs) announce((document.querySelector(".ph-pics").textContent = "Pictures not uploaded yet"));
   });
   shown.observe(document.getElementById("app"), { childList: true });
   try {
