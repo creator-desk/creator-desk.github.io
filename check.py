@@ -21,8 +21,6 @@ ADDRESSES = {
     "youtube-cli/terms.html": "youtube-cli/terms.html",
     "meta-cli/": "meta-cli/index.html",
     "meta-cli/callback": "meta-cli/callback.html",
-    "creator-portal/": "creator-portal/index.html",
-    "creator-portal/privacy.html": "creator-portal/privacy.html",
 }
 FOLDERS = sorted({a.split("/")[0] for a in ADDRESSES})
 
