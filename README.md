@@ -19,4 +19,6 @@ Questions about a page or a policy: [open an issue](https://github.com/creator-d
 
 ## License
 
-Copyright (C) 2026 Caleb Piekstra. Licensed under the GNU Affero General Public License, version 3 only (AGPL-3.0-only); see LICENSE.
+Copyright (C) 2026 Caleb Piekstra. All rights reserved. This software is proprietary: no
+license is granted to copy, modify, distribute or sell it, or to offer services built on it,
+without written permission. See LICENSE.
